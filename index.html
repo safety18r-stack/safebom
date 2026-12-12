@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>BOMBERMAN 2D — Neon Fantasy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='56'%20r='34'%20fill='%23111827'/%3E%3Crect%20x='46'%20y='14'%20width='8'%20height='16'%20rx='3'%20fill='%23374151'/%3E%3Ccircle%20cx='50'%20cy='13'%20r='7'%20fill='%23ffb03a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- แสงพื้นหลังแบบ Neon -->
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+
+<div id="app">
+
+  <!-- ================= HUD ================= -->
+  <header id="hud">
+    <div class="hud-group">
+      <div class="hud-item"><span class="hud-label">Score</span><span id="hud-score" class="hud-value">000000</span></div>
+      <div class="hud-item"><span class="hud-label">Level</span><span id="hud-level" class="hud-value">1</span></div>
+      <div class="hud-item"><span class="hud-label">Time</span><span id="hud-time" class="hud-value">02:50</span></div>
+    </div>
+    <div class="hud-group">
+      <div class="hud-item"><span class="hud-label">Lives</span><span id="hud-lives" class="hud-value hearts">&#9829;&#9829;&#9829;</span></div>
+      <div class="hud-item"><span class="hud-label">Bombs</span><span id="hud-bombs" class="hud-value">1</span></div>
+      <div class="hud-item"><span class="hud-label">Fire</span><span id="hud-fire" class="hud-value">1</span></div>
+      <button id="btn-pause" class="icon-btn" title="Pause (ESC)" aria-label="Pause">&#10073;&#10073;</button>
+      <button id="btn-sound-hud" class="icon-btn" title="Toggle sound" aria-label="Toggle sound">&#128266;</button>
+    </div>
+  </header>
+
+  <!-- ================= STAGE ================= -->
+  <div id="stage">
+    <canvas id="game" width="720" height="624" aria-label="Bomberman game area"></canvas>
+
+    <!-- แบนเนอร์ประกาศด่าน -->
+    <div id="banner" aria-live="polite"></div>
+
+    <!-- ---------- MAIN MENU ---------- -->
+    <section id="scr-menu" class="overlay">
+      <div class="logo">
+        <span class="logo-tag">NEON FANTASY</span>
+        <h1 class="logo-main">BOMBERMAN</h1>
+        <span class="logo-sub">2D &middot; TOP-DOWN BATTLE</span>
+      </div>
+      <p class="menu-best">BEST SCORE <b id="menu-best">000000</b></p>
+      <div class="btn-col">
+        <button id="btn-start" class="btn">&#9654; Start Game</button>
+        <button id="btn-howto" class="btn secondary">&#10067; How To Play</button>
+        <button id="btn-sound" class="btn ghost">&#128266; Sound: ON</button>
+      </div>
+      <p class="credits">กราฟิกทั้งหมดวาดด้วย Canvas &amp; CSS &mdash; งานต้นฉบับ 100%</p>
+    </section>
+
+    <!-- ---------- HOW TO PLAY ---------- -->
+    <section id="scr-howto" class="overlay hidden">
+      <h2 class="ov-title">HOW TO PLAY</h2>
+      <div class="howto-grid">
+        <div class="how-card">
+          <h3>&#127918; Keyboard</h3>
+          <p><b>W A S D</b> / <b>&#8592;&#8593;&#8595;&#8594;</b> = เดิน<br>
+             <b>SPACE</b> = วางระเบิด<br>
+             <b>ESC</b> / <b>P</b> = หยุดเกม</p>
+        </div>
+        <div class="how-card">
+          <h3>&#128241; มือถือ</h3>
+          <p>ใช้ <b>D-Pad</b> ด้านล่างจอ<br>
+             ปุ่ม <b>&#128163;</b> วางระเบิด<br>
+             รองรับจอแนวนอน&ndash;แนวตั้ง</p>
+        </div>
+        <div class="how-card">
+          <h3>&#128163; วิธีเล่น</h3>
+          <p>วางระเบิดทำลาย<b>กล่องไม้</b><br>
+             อย่าให้ไฟ<b>โดนตัวเอง</b><br>
+             กำจัด<b>ศัตรูให้หมด</b>เพื่อผ่านด่าน</p>
+        </div>
+        <div class="how-card">
+          <h3>&#127873; ไอเทม</h3>
+          <ul class="item-list">
+            <li><span>&#128293;</span> Fire Up &mdash; เพิ่มระยะระเบิด</li>
+            <li><span>&#128163;</span> Bomb Up &mdash; เพิ่มจำนวนระเบิด</li>
+            <li><span>&#128095;</span> Speed Up &mdash; เพิ่มความเร็ว</li>
+            <li><span>&#128737;</span> Shield &mdash; โล่กันไฟ 10 วิ</li>
+            <li><span>&#10084;&#65039;</span> Extra Life &mdash; เพิ่มชีวิต</li>
+            <li><span>&#9889;</span> Power Bomb &mdash; ระเบิดพลังสูง</li>
+          </ul>
+        </div>
+      </div>
+      <button id="btn-howto-back" class="btn">&#8592; Back</button>
+    </section>
+
+    <!-- ---------- PAUSE ---------- -->
+    <section id="scr-pause" class="overlay hidden">
+      <h2 class="ov-title">PAUSED</h2>
+      <div class="btn-col">
+        <button id="btn-resume" class="btn">&#9654; Resume</button>
+        <button id="btn-restart" class="btn secondary">&#8635; Restart</button>
+        <button id="btn-sound2" class="btn ghost">&#128266; Sound: ON</button>
+        <button id="btn-menu" class="btn ghost">&#127968; Main Menu</button>
+      </div>
+    </section>
+
+    <!-- ---------- GAME OVER ---------- -->
+    <section id="scr-over" class="overlay hidden">
+      <h2 class="ov-title danger">GAME OVER</h2>
+      <p class="ov-reason" id="over-reason">GAME OVER</p>
+      <div class="result-box">
+        <div><span>SCORE</span><b id="over-score">0</b></div>
+        <div><span>BEST</span><b id="over-best">0</b></div>
+        <div><span>LEVEL</span><b id="over-level">1</b></div>
+      </div>
+      <div class="btn-col">
+        <button id="btn-restart2" class="btn">&#8635; Restart</button>
+        <button id="btn-menu2" class="btn ghost">&#127968; Main Menu</button>
+      </div>
+    </section>
+
+    <!-- ---------- VICTORY ---------- -->
+    <section id="scr-win" class="overlay hidden">
+      <h2 class="ov-title gold">VICTORY!</h2>
+      <p class="ov-reason">คุณเคลียร์ครบทั้ง 5 ด่านแล้ว!</p>
+      <div class="result-box">
+        <div><span>SCORE</span><b id="win-score">0</b></div>
+        <div><span>BEST</span><b id="win-best">0</b></div>
+        <div><span>LEVEL</span><b id="win-level">5</b></div>
+      </div>
+      <div class="btn-col">
+        <button id="btn-again" class="btn">&#8635; Play Again</button>
+        <button id="btn-menu3" class="btn ghost">&#127968; Main Menu</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= TOUCH CONTROLS ================= -->
+  <div id="touch" class="hidden">
+    <div class="dpad">
+      <button class="dpad-btn up"    data-dir="up"    aria-label="Up">&#9650;</button>
+      <button class="dpad-btn left"  data-dir="left"  aria-label="Left">&#9664;</button>
+      <span class="dpad-center"></span>
+      <button class="dpad-btn right" data-dir="right" aria-label="Right">&#9654;</button>
+      <button class="dpad-btn down"  data-dir="down"  aria-label="Down">&#9660;</button>
+    </div>
+    <button id="touch-bomb" aria-label="Bomb">&#128163;</button>
+  </div>
+
+  <footer id="hint">WASD / &#8592;&#8593;&#8595;&#8594; = เดิน &nbsp;&middot;&nbsp; SPACE = วางระเบิด &nbsp;&middot;&nbsp; ESC = หยุดเกม</footer>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
